@@ -984,6 +984,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <button class="btn" id="b-edit" title="Sposta i POI, aggiungi nuovi punti"><span>✎</span><span class="lbl">Modifica POI</span></button>
     <button class="btn" id="b-imp" title="Importa il file Avanzamento_lavori.xlsx"><span>⇩</span><span class="lbl">Importa Excel</span></button>
     <button class="btn" id="b-exp" title="Esporta l'avanzamento in Excel"><span>⇧</span><span class="lbl">Esporta Excel</span></button>
+    <button class="btn" id="b-expapp" title="Una tabella Excel con tutti gli apparati della linea: km, dati, IP e coordinate GPS"><span>📍</span><span class="lbl">Esporta apparati</span></button>
     <button class="btn" id="b-open" title="Apri un file progetto .json"><span>📂</span><span class="lbl">Apri</span></button>
     <button class="btn" id="b-save" title="Salva progetto (Ctrl+S)"><span>💾</span><span class="lbl">Salva</span></button>
   </div>
@@ -2131,7 +2132,7 @@ function renderRiep(){
   const tvs=bx.flatMap(b=>b.tvcc);
   $("#v-riep").innerHTML = `<div class="welcome"><div class="h-green" style="font-size:16px">• Avanzamento Lavori Gallerie – TVCC imbocchi •</div><div class="h-yellow">(FERROVIENORD · linea Brescia – Iseo – Edolo)</div>
     <div class="kpis"><div><span>Totale lavorazione</span><b class="val big">${pctTxt(totPct())}</b></div><div><span>Box</span><b class="val big">${sum.box}</b></div><div><span>Totale pali (punti TVCC)</span><b class="val big">${sum.pali}</b></div><div><span>Totale TVCC</span><b class="val big">${sum.tel}</b></div></div>
-    <div class="row-flex" style="margin-top:12px"><button class="btn" onclick="window.print()">🖶 Stampa riepilogo</button><button class="btn" id="r-exp">⇧ Esporta Excel</button><span class="dim mono" style="font-size:11.5px">aggiornato ${fmtD(now())}</span></div></div>
+    <div class="row-flex" style="margin-top:12px"><button class="btn" onclick="window.print()">🖶 Stampa riepilogo</button><button class="btn" id="r-exp">⇧ Esporta Excel</button><button class="btn" id="r-expapp" title="Tutti gli apparati con km, dati e coordinate GPS">📍 Esporta apparati (km e GPS)</button><span class="dim mono" style="font-size:11.5px">aggiornato ${fmtD(now())}</span></div></div>
     <div class="h-green" style="margin:6px 0">• Per tratta <span class="dim" style="font-size:12px">(clic = apri sulla mappa)</span> •</div>
     <table class="t" style="max-width:1100px"><thead><tr><th>Tratta / POI</th><th>Linea</th><th class="r">Box</th><th class="r">Pali</th><th class="r">TVCC</th><th style="width:260px">Avanzamento</th><th class="r">%</th></tr></thead><tbody>
     ${tot.map(x=>`<tr style="cursor:pointer" data-id="${x.t.id}"><td>${esc(x.t.nome)}</td><td class="dim">${esc(x.t.linea)}</td><td class="r mono">${x.c.box}</td><td class="r mono">${x.c.pali}</td><td class="r mono">${x.c.tel}</td><td><div class="bar"><i style="width:${x.p*100}%"></i></div></td><td class="r val">${pctTxt(x.p)}</td></tr>`).join("")}
@@ -2154,7 +2155,7 @@ function renderRiep(){
     </tbody></table>`;
 }
 $("#v-riep").addEventListener("input",e=>{ if(e.target.id!=="rsq") return; UI.rsq=e.target.value; $("#rslist").innerHTML=riepSedi(); });
-$("#v-riep").addEventListener("click",e=>{ if(e.target.id==="r-exp") return exportXlsx(); const sr=e.target.closest("tr[data-sid],.scard[data-sid]"); if(sr) return openSede(sr.dataset.sid,true); const tr=e.target.closest("tr[data-id]"); if(tr) select(tr.dataset.id,true); });
+$("#v-riep").addEventListener("click",e=>{ if(e.target.id==="r-exp") return exportXlsx(); if(e.target.id==="r-expapp") return exportApparati(); const sr=e.target.closest("tr[data-sid],.scard[data-sid]"); if(sr) return openSede(sr.dataset.sid,true); const tr=e.target.closest("tr[data-id]"); if(tr) select(tr.dataset.id,true); });
 
 /* ======================= VIEWS ======================= */
 function showView(v){ UI.view=v; document.querySelectorAll("#tabbar .tab").forEach(t=>t.classList.toggle("active", t.dataset.view===v && !t.classList.contains("home"))); document.querySelectorAll(".view").forEach(s=>s.classList.toggle("active", s.id==="v-"+v));
@@ -2273,7 +2274,63 @@ function exportXlsx(){
   const d=new Date(), stamp=d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0");
   XLSX.writeFile(wb,`Avanzamento_lavori_${stamp}.xlsx`); status("Excel esportato","ok");
 }
+
+/* ======================= ESPORTA APPARATI: una riga per apparato con km, dati e coordinate ======================= */
+function lineaOf(km){ return km==null?"":km<=SEDE_KM.ISEO?"Brescia–Iseo":"Iseo–Edolo"; }
+function posInfo(la,lo){ if(la==null||lo==null) return {km:null,off:null,linea:""};
+  const r=llToKm([la,lo]); if(r && r.off<=300) return {km:r.km,off:r.off,linea:lineaOf(r.km)};
+  const bk=branchKmOf([la,lo]); if(bk!=null){ const P=branchKmToLL(bk); const off=P?Math.round(L.latLng(la,lo).distanceTo(L.latLng(P[0],P[1]))):null; if(off!=null&&(!r||off<r.off)) return {km:bk,off,linea:"Bornato–Rovato"}; }
+  return r?{km:r.km,off:r.off,linea:lineaOf(r.km)}:{km:null,off:null,linea:""}; }
+function apparatiRows(){
+  const R=[], push=o=>R.push(Object.assign({linea:"",km:null,tipo:"",nome:"",dove:"",dati:"",ip:"",stato:"",lat:null,lng:null,off:null,fonte:"",note:""},o));
+  const LINE_ORD={"Brescia–Iseo":0,"Bornato–Rovato":1,"Iseo–Edolo":2,"":3};
+  // stazioni / sedi
+  for(const s of (S.sedi||[])){ const k=SEDE_KM[String(s.nome).toUpperCase()], pi=posInfo(s.lat,s.lng), st=sedeStats(s);
+    push({tipo:"Stazione / sede",nome:s.nome,km:k!=null?k:pi.km,linea:k!=null?lineaOf(k):pi.linea,off:pi.off,lat:s.lat,lng:s.lng,fonte:k!=null?"km di stazione":"posizione della sede",
+      dati:st.quadri?`${st.quadri} quadri · ${st.panels} pannelli · ${st.uso}/${st.porte} porte in uso`:(s.tipo||""),note:s.note||""}); }
+  // gallerie
+  for(const t of S.tratte) for(const g of (t.gallerie||[])){ const a=parseKm(g.kin), b=parseKm(g.kout); if(a==null) continue; const ll=kmPoint(a,0);
+    push({tipo:"Galleria",nome:g.nome,dove:t.nome,km:a,linea:lineaOf(a),lat:ll&&ll[0],lng:ll&&ll[1],off:ll?0:null,fonte:"km imbocco",dati:`da km ${g.kin} a km ${g.kout||"?"}${g.len?" · "+g.len:""}`}); }
+  // box e telecamere
+  for(const t of S.tratte) for(const b of t.boxes){ const pb=pdfBoxOf(t,b), q=b.quadro||{}, pi=posInfo(b.lat,b.lng), km=pb?pb.km:pi.km;
+    push({tipo:"Box",nome:"BOX "+b.n,dove:[t.nome,b.etichetta].filter(Boolean).join(" · "),km,linea:lineaOf(km),off:pi.off,lat:b.lat,lng:b.lng,fonte:b.lat==null?"":b.geoPdf?"dallo schema imbocchi":"posizionato a mano",
+      dati:[q.codice&&"quadro "+q.codice,q.switchModello&&"switch "+q.switchModello,q.alimFonte&&"alim. "+q.alimFonte,q.alimPotenza,q.cavoFO&&"cavo "+q.cavoFO,q.vlan&&"VLAN "+q.vlan].filter(Boolean).join(" · "),
+      ip:q.switchIP||"",stato:pctTxt(boxPct(b))+" avanzamento",note:b.note||""});
+    const sym=pdfCamsOf(t.id,b.n).slice().sort((x,y)=>x.km-y.km); let si=0, used=0;
+    allCams().filter(r=>r.b===b).forEach(r=>{ let ll=null, k=null, f="";
+      const s=sym[si]; if(s){ ll=kmPoint(s.km,s.lato==="sotto"?-9:9); k=s.km; f="dallo schema imbocchi"; used++; if(used>=s.n){ si++; used=0; } }
+      if(!ll && b.lat!=null){ ll=[b.lat,b.lng]; k=km; f="posizione del box"; }
+      const pi2=ll?posInfo(ll[0],ll[1]):{off:null};
+      push({tipo:"Telecamera",nome:r.cod,dove:`${t.nome} · BOX ${b.n} · punto ${r.v.punto}`,km:k,linea:lineaOf(k),off:pi2.off,lat:ll&&ll[0],lng:ll&&ll[1],fonte:f,
+        dati:[modName(r.c.modelId)||r.c.modello,r.c.mac&&"MAC "+r.c.mac,r.c.seriale&&"S/N "+r.c.seriale,r.c.vlan&&"VLAN "+r.c.vlan].filter(Boolean).join(" · "),ip:r.c.ip||"",stato:r.c.stato||"",note:r.c.note||""}); }); }
+  // passaggi a livello, switch e apparati collegati
+  for(const p of (S.pl||[])){ const br=!!p.ramo, km=br?p.kmRamo:p.km, linea=p.linea||(br?"Bornato–Rovato":lineaOf(km)), r=p.rete, s=r&&r.sw, q=p.quadro||{};
+    let la=p.lat, lo=p.lng, fonte=p.lat==null?"":p.osmId?"OpenStreetMap":p.geoKm?"dalla km sul binario":p.fonte||"";
+    if(la==null && km!=null && !(r&&r.warn)){ const ll=br?branchKmToLL(km):kmToLL(km); if(ll){ la=ll[0]; lo=ll[1]; fonte="dalla km sul binario"; } }
+    const pi=posInfo(la,lo), base={linea,km,lat:la,lng:lo,off:br?null:pi.off,fonte,gid:p.id};
+    push({...base,ord:0,tipo:"PL",nome:p.nome,dove:r?r.switch:"",
+      dati:[r&&`rete ${r.net}/${maskBits(r.mask)}`,s&&`loopback ${s.loopback}`,s&&`VLAN ${s.vlan}`,p.barriere&&"barriere "+p.barriere,q.alimFonte&&"alim. "+q.alimFonte,(r&&r.warn)||""].filter(Boolean).join(" · "),
+      ip:r?r.gw:(q.switchIP||""),stato:"",note:p.note||""});
+    if(r) for(const a of r.app) if(!/^libero$/i.test(a.n)) push({...base,ord:1,tipo:"Apparato PL",nome:`${p.nome} · ${a.n}`,dove:r.switch,dati:a.porta?"porta "+a.porta:"",ip:a.ip}); }
+  // vasche di giunzione (coordinate GPS originali)
+  for(const v of (S.vasche||[])){ const la=v.gps?v.gps.lat:v.lat, lo=v.gps?v.gps.lng:v.lng, pi=posInfo(la,lo), km=vgKm(v)??pi.km;
+    push({tipo:"Vasca di giunzione",nome:v.nome||"VG",dove:[v.linea,v.punto].filter(Boolean).join(" · "),km,linea:pi.linea||lineaOf(km),off:v.offRail??pi.off,lat:la,lng:lo,fonte:v.gps?"GPS":"posizionata a mano",
+      dati:[v.cavi,(v.giunti||[]).length&&"giunti "+v.giunti.map(g=>g.codice).join(", "),v.tipo,v.fibre&&"fibre "+v.fibre].filter(Boolean).join(" · "),stato:v.stato||"",note:v.note||""}); }
+  return R.sort((a,b)=>(LINE_ORD[a.linea]??3)-(LINE_ORD[b.linea]??3)||(a.km??1e9)-(b.km??1e9)||String(a.gid||a.tipo).localeCompare(String(b.gid||b.tipo))||(a.ord||0)-(b.ord||0)||String(a.nome).localeCompare(String(b.nome),"it",{numeric:true})); }
+function exportApparati(){
+  const R=apparatiRows(); if(!R.length){ alert("Nessun apparato da esportare."); return; }
+  const H=["Linea","Progressiva","km","Tipo","Nome / codice","Dove","Dati","Indirizzo IP","Stato","Latitudine","Longitudine","Distanza dal binario (m)","Posizione da","Google Maps","Note"];
+  const A=[H]; R.forEach(x=>A.push([x.linea,x.km!=null?kmTxt(x.km):"",x.km!=null?+x.km.toFixed(3):"",x.tipo,x.nome,x.dove,x.dati,x.ip,x.stato,x.lat!=null?+(+x.lat).toFixed(6):"",x.lng!=null?+(+x.lng).toFixed(6):"",x.off??"",x.fonte,x.lat!=null?"apri":"",x.note]));
+  const ws=XLSX.utils.aoa_to_sheet(A);
+  R.forEach((x,i)=>{ if(x.lat==null) return; const c=XLSX.utils.encode_cell({r:i+1,c:13}); ws[c]={t:"s",v:"apri",l:{Target:gURL(+x.lat,+x.lng),Tooltip:"Apri su Google Maps"}}; });
+  ws["!cols"]=[14,11,8,18,26,34,60,15,16,11,11,10,20,9,30].map(w=>({wch:w})); ws["!autofilter"]={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:A.length-1,c:H.length-1}})};
+  const sum=[["Tipo","Quanti","Con coordinate","Con km"]]; const by={}; R.forEach(x=>{ const o=by[x.tipo] ||= [0,0,0]; o[0]++; if(x.lat!=null) o[1]++; if(x.km!=null) o[2]++; });
+  Object.entries(by).forEach(([k,v])=>sum.push([k,...v])); sum.push([],["Esportato il",fmtD(now())],["Km calcolate dal binario",S.rail&&S.rail.path?"sì (OpenStreetMap, Allinea ferrovia)":"no: premi ⟲ Allinea ferrovia sulla mappa reale per avere km e distanze"]);
+  const w2=XLSX.utils.aoa_to_sheet(sum); w2["!cols"]=[{wch:22},{wch:10},{wch:16},{wch:12}];
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Apparati"); XLSX.utils.book_append_sheet(wb,w2,"Riepilogo");
+  XLSX.writeFile(wb,`FN_apparati_linea_${new Date().toISOString().slice(0,10)}.xlsx`); status(`esportati ${R.length} apparati`,"ok"); }
 $("#b-exp").onclick=exportXlsx;
+$("#b-expapp").onclick=exportApparati;
 
 /* ======================= PROGETTO JSON ======================= */
 const b2d=blob=>new Promise(res=>{const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(blob);});
