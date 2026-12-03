@@ -2377,7 +2377,7 @@ function searchRun(q,tipo){
 let SRCH={q:"",tipo:"",sel:0,res:null};
 function openSearch(){
   modalForm("🔍 Cerca negli apparati e nei dati",`<div class="srch">
-    <input class="f" id="sq" placeholder="BOX 6, PL 22, 10.245.1.5, MAC, giunto G49B, km 23+128, nome documento…" value="${esc(SRCH.q)}" autocomplete="off" spellcheck="false">
+    <input class="f" id="sq" placeholder="numero di box o PL, indirizzo IP anche parziale, MAC, codice giunto, km 23+128, documento…" value="${esc(SRCH.q)}" autocomplete="off" spellcheck="false">
     <div class="row-flex" id="sq-t" style="margin:8px 0;flex-wrap:wrap;gap:4px"></div>
     <div id="sq-r"></div>
     <div class="dim" style="font-size:11.5px;margin-top:8px">↑ ↓ per scegliere · Invio per aprire · Esc per chiudere · apri la ricerca con Ctrl+K o con il tasto /</div></div>`);
