@@ -142,6 +142,10 @@ table.t tr.tot td{border-top:1px solid var(--border-tab);color:var(--fg);font-we
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;z-index:3000;align-items:center;justify-content:center}
 #modal.open{display:flex}
+.srch{max-width:980px;margin:0 auto}.srch #sq{font-size:16px;padding:8px 10px}
+.sres{display:flex;align-items:center;gap:10px;padding:7px 9px;border:1px solid var(--line);margin-bottom:4px;cursor:pointer;background:var(--bg-tabbar)}
+.sres:hover,.sres.sel{border-color:var(--green)}.sres mark{background:rgba(222,220,18,.35);color:inherit;padding:0}
+.stag{font-size:11px;color:var(--cyan);border:1px solid var(--line);padding:1px 6px;white-space:nowrap;min-width:92px;text-align:center}
 #modal .box{width:min(1200px,94vw);height:min(860px,90vh);background:var(--bg-terminal);border:1px solid var(--fg);display:flex;flex-direction:column}
 #modal .mh{display:flex;align-items:center;gap:10px;padding:6px 10px;border-bottom:1px solid var(--line);background:var(--bg-tabbar)}
 #modal .mb{flex:1;display:flex;min-height:0}
@@ -981,6 +985,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
   <div class="tab" data-view="db" tabindex="0">4. Database</div>
   <div class="tab" data-view="fib" tabindex="0">5. Fibra</div>
   <div id="tools">
+    <button class="btn" id="b-search" title="Cerca apparati, IP, km e tutti i dati inseriti (Ctrl+K o /)"><span>🔍</span><span class="lbl">Cerca</span></button>
     <button class="btn" id="b-edit" title="Sposta i POI, aggiungi nuovi punti"><span>✎</span><span class="lbl">Modifica POI</span></button>
     <button class="btn" id="b-imp" title="Importa il file Avanzamento_lavori.xlsx"><span>⇩</span><span class="lbl">Importa Excel</span></button>
     <button class="btn" id="b-exp" title="Esporta l'avanzamento in Excel"><span>⇧</span><span class="lbl">Esporta Excel</span></button>
@@ -2329,6 +2334,74 @@ function exportApparati(){
   const w2=XLSX.utils.aoa_to_sheet(sum); w2["!cols"]=[{wch:22},{wch:10},{wch:16},{wch:12}];
   const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,"Apparati"); XLSX.utils.book_append_sheet(wb,w2,"Riepilogo");
   XLSX.writeFile(wb,`FN_apparati_linea_${new Date().toISOString().slice(0,10)}.xlsx`); status(`esportati ${R.length} apparati`,"ok"); }
+
+/* ======================= RICERCA GLOBALE ======================= */
+const snorm=s=>String(s??"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9.+:/_-]+/g," ").trim();
+function searchIndex(){
+  const X=[], add=(o)=>{ o.f=(o.f||[]).filter(f=>f&&f[1]!=null&&String(f[1]).trim()!==""); o.text=snorm([o.tipo,o.label,o.sub,...o.f.map(f=>f[1])].join(" ")); X.push(o); };
+  const qv=q=>Object.entries(q||{}).filter(([k,v])=>k!=="extra"&&typeof v==="string"&&v).map(([k,v])=>[({codice:"Codice quadro",progressiva:"Progressiva",imbocco:"Galleria/imbocco",alimFonte:"Alimentazione",alimPotenza:"Fornitura",switchModello:"Switch",switchIP:"IP switch",subnet:"Subnet",gateway:"Gateway",vlan:"VLAN",cavoFO:"Cavo F.O.",fibre:"Fibre",porte:"Porte"})[k]||k,v]).concat((q&&q.extra||[]).map(x=>[x.k||"campo",x.v]));
+  for(const t of S.tratte){
+    add({tipo:"Tratta",label:t.nome,sub:t.linea,f:[["Stazioni",t.staz],["Note",t.note]],go:()=>select(t.id,true)});
+    for(const g of (t.gallerie||[])) add({tipo:"Galleria",label:g.nome,sub:`${t.nome} · km ${g.kin}–${g.kout||"?"}`,km:parseKm(g.kin),f:[["Lunghezza",g.len]],go:()=>{ UI.dtab="ga"; select(t.id,true); }});
+    for(const b of t.boxes){ const pb=pdfBoxOf(t,b);
+      add({tipo:"Box",label:"BOX "+b.n,sub:[t.nome,b.etichetta].filter(Boolean).join(" · "),km:pb?pb.km:null,f:[...qv(b.quadro),["Note",b.note],["Avanzamento",pctTxt(boxPct(b))]],go:()=>openBox(t.id,b.id,"qu",true)}); } }
+  allCams().forEach(r=>add({tipo:"Telecamera",label:r.cod,sub:`${r.t.nome} · BOX ${r.b.n} · punto ${r.v.punto}`,km:(pdfBoxOf(r.t,r.b)||{}).km,
+    f:[["IP",r.c.ip],["Modello",modName(r.c.modelId)||r.c.modello],["MAC",r.c.mac],["Seriale",r.c.seriale],["VLAN",r.c.vlan],["Stato",r.c.stato],["Note",r.c.note]],go:()=>openBox(r.t.id,r.b.id,"cam",true)}));
+  for(const p of (S.pl||[])){ const r=p.rete, s=r&&r.sw, km=p.ramo?p.kmRamo:p.km;
+    add({tipo:"PL",label:p.nome,sub:[p.linea||p.ramo,km!=null?"km "+kmTxt(km):"",r&&r.switch].filter(Boolean).join(" · "),km,
+      f:[["Switch",r&&r.switch],["Rete",r&&r.net],["Gateway",r&&r.gw],["Loopback",s&&s.loopback],["Uplink G1/1",s&&s.up[0].ip],["Uplink G1/2",s&&s.up[1].ip],["Provenienza",s&&s.prov],["Destinazione",s&&s.dest],["PDF configurazione",s&&s.pdf],["Barriere",p.barriere],["Note",p.note],...qv(p.quadro),
+        ...(r?r.app.filter(a=>!/^libero$/i.test(a.n)).map(a=>[a.n,a.ip]):[])],go:(hit)=>{ UI.ptab=hit&&/Switch|Rete|Gateway|Loopback|Uplink|Provenienza|Destinazione|PDF|ADAM|HP|Tromba|Telecamera/.test(hit)?"rete":UI.ptab||"qu"; openPL(p.id,true); }}); }
+  for(const v of (S.vasche||[])) add({tipo:"Vasca di giunzione",label:v.nome||"VG",sub:[v.linea,v.punto,v.progressiva&&"km "+v.progressiva].filter(Boolean).join(" · "),km:vgKm(v),
+    f:[["Giunti",(v.giunti||[]).map(g=>g.codice).join(" · ")],["Cavi",v.cavi],["Punto",v.punto],["Tipo",v.tipo],["Muffola",v.muffola],["Fibre giuntate",v.fibre],["Collegata a",v.collegata],["Stato",v.stato],["Ditta",v.ditta],["Note",v.note]],go:()=>openVG(v.id,true)});
+  for(const s of (S.sedi||[])){ const f=[["Tipo",s.tipo],["Note",s.note]];
+    for(const q of (s.quadri||[])){ f.push(["Quadro",q.nome]); for(const pn of (q.panels||[])){ f.push(["Pannello",`${q.nome} · ${pn.nome||""}`]); for(const x of (pn.ports||[])) for(const k of ["label","descr","dest","link","note"]) if(x[k]) f.push([`Porta ${x.n??""} (${pn.nome||q.nome})`,x[k]]); } }
+    add({tipo:"Stazione / sede",label:s.nome,sub:(s.quadri||[]).length?`${s.quadri.length} quadri`:"",km:SEDE_KM[String(s.nome).toUpperCase()],f,go:()=>openSede(s.id,true)}); }
+  for(const f of FILES){ if(f.scope==="schema") continue; let dove=f.scope==="box"?"documento di box":f.scope==="pl"?"documento di PL":f.scope==="vasca"?"documento di vasca":f.scope==="cam"?"documento di telecamera":"mappa / documento";
+    if(f.ref==="__all__") dove+=" (comune)"; add({tipo:"Documento",label:f.name,sub:[f.cat,dove,f.added&&fmtD(f.added)].filter(Boolean).join(" · "),f:[["Categoria",f.cat]],go:()=>openViewer(f.name,fileURL(f),f.type,f.name)}); }
+  for(const m of (S.modelli||[])) add({tipo:"Modello telecamera",label:`${m.marca||""} ${m.modello||""}`.trim(),sub:m.tipo,f:[["Risoluzione",m.risoluzione],["Ottica",m.ottica],["Firmware",m.firmware],["Note",m.note]],go:()=>{ UI.dbt="mod"; showView("db"); }});
+  return X; }
+const SRCH_TIPI=["Box","Telecamera","PL","Vasca di giunzione","Stazione / sede","Galleria","Tratta","Documento","Modello telecamera"];
+function searchRun(q,tipo){
+  const IX=searchIndex(); q=String(q||"").trim(); if(!q) return {list:[],tot:0};
+  const mk=q.replace(",",".").match(/^(?:km\s*)?(\d{1,3})(?:\s*[+.]\s*(\d{1,3}))?$/i); let kmq=null;
+  if(mk && (q.includes("+")||/^km/i.test(q)||mk[2]==null&&+mk[1]<=110)) kmq=(+mk[1])+(mk[2]!=null?(+mk[2].padEnd(3,"0"))/1000:0);
+  const toks=snorm(q).split(" ").filter(Boolean), out=[];
+  for(const o of IX){ if(tipo&&o.tipo!==tipo) continue;
+    let score=-1, hit=null;
+    if(toks.length && toks.every(tk=>o.text.includes(tk))){ const L=snorm(o.label); score=L===snorm(q)?100:L.startsWith(toks[0])?80:L.includes(toks[0])?60:30;
+      const fh=o.f.find(f=>toks.some(tk=>snorm(f[1]).includes(tk))); if(fh&&score<60){ hit=fh; if(snorm(fh[1])===snorm(q)) score=90; } }
+    if(kmq!=null && o.km!=null && Math.abs(o.km-kmq)<=1 && (mk[2]!=null||/^km/i.test(q)||score<0)){ const s=70-Math.abs(o.km-kmq)*40; if(s>score){ score=s; hit=["vicino al km "+kmTxt(kmq),(o.km>=kmq?"+":"")+Math.round((o.km-kmq)*1000)+" m"]; } }
+    if(score>=0) out.push({o,score,hit}); }
+  out.sort((a,b)=>b.score-a.score||(a.o.km??1e9)-(b.o.km??1e9)||String(a.o.label).localeCompare(String(b.o.label),"it",{numeric:true}));
+  return {list:out.slice(0,250),tot:out.length,kmq}; }
+let SRCH={q:"",tipo:"",sel:0,res:null};
+function openSearch(){
+  modalForm("🔍 Cerca negli apparati e nei dati",`<div class="srch">
+    <input class="f" id="sq" placeholder="BOX 6, PL 22, 10.245.1.5, MAC, giunto G49B, km 23+128, nome documento…" value="${esc(SRCH.q)}" autocomplete="off" spellcheck="false">
+    <div class="row-flex" id="sq-t" style="margin:8px 0;flex-wrap:wrap;gap:4px"></div>
+    <div id="sq-r"></div>
+    <div class="dim" style="font-size:11.5px;margin-top:8px">↑ ↓ per scegliere · Invio per aprire · Esc per chiudere · apri la ricerca con Ctrl+K o con il tasto /</div></div>`);
+  const draw=()=>{ const r=SRCH.res=searchRun(SRCH.q,SRCH.tipo); const all=SRCH.tipo?searchRun(SRCH.q,""):r; const cnt={}; all.list.forEach(x=>cnt[x.o.tipo]=(cnt[x.o.tipo]||0)+1);
+    $("#sq-t").innerHTML=SRCH.q?`<button class="btn sm ${!SRCH.tipo?"on":""}" data-st="">tutti <span class="dim">${all.tot}</span></button>`+SRCH_TIPI.filter(k=>cnt[k]).map(k=>`<button class="btn sm ${SRCH.tipo===k?"on":""}" data-st="${esc(k)}">${esc(k)} <span class="dim">${cnt[k]}</span></button>`).join(""):"";
+    if(SRCH.sel>=r.list.length) SRCH.sel=0;
+    $("#sq-r").innerHTML=!SRCH.q?`<p class="dim">Scrivi cosa cerchi: un numero di box o di PL, un indirizzo IP anche parziale, un MAC o un seriale, un codice di giunto, una progressiva km, il nome di una stazione o di un documento…</p>`
+      :!r.list.length?`<p style="color:var(--yellow)">Nessun risultato per "${esc(SRCH.q)}".</p>`
+      :r.list.map((x,i)=>`<div class="sres ${i===SRCH.sel?"sel":""}" data-si="${i}"><span class="stag">${esc(x.o.tipo)}</span><span class="grow"><b>${hl(x.o.label)}</b><span class="dim" style="font-size:11.5px;display:block">${hl(x.o.sub||"")}</span>${x.hit?`<span class="mono" style="font-size:11.5px">${esc(x.hit[0])}: <span class="val">${hl(x.hit[1])}</span></span>`:""}</span>${x.o.km!=null?`<span class="mono dim" style="font-size:11.5px;white-space:nowrap">km ${kmTxt(x.o.km)}</span>`:""}</div>`).join("")+(r.tot>r.list.length?`<p class="dim">… altri ${r.tot-r.list.length} risultati: scrivi qualcosa in più.</p>`:""); };
+  const hl=s=>{ s=esc(s); const tk=snorm(SRCH.q).split(" ").filter(x=>x.length>1).sort((a,b)=>b.length-a.length); for(const k of tk){ const re=new RegExp("("+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+")","ig"); s=s.replace(re,"<mark>$1</mark>"); } return s; };
+  const go=i=>{ const x=SRCH.res&&SRCH.res.list[i]; if(!x) return; $("#modal").classList.remove("open"); setTimeout(()=>x.o.go(x.hit&&x.hit[0]),20); };
+  const inp=$("#sq"); let tm=null;
+  inp.oninput=()=>{ clearTimeout(tm); tm=setTimeout(()=>{ SRCH.q=inp.value; SRCH.sel=0; draw(); },120); };
+  inp.onkeydown=e=>{ const n=(SRCH.res&&SRCH.res.list.length)||0;
+    if(e.key==="ArrowDown"||e.key==="ArrowUp"){ e.preventDefault(); if(!n) return; SRCH.sel=(SRCH.sel+(e.key==="ArrowDown"?1:-1)+n)%n; $("#sq-r").querySelectorAll(".sres").forEach((el,i)=>el.classList.toggle("sel",i===SRCH.sel)); $("#sq-r .sres.sel")?.scrollIntoView({block:"nearest"}); }
+    if(e.key==="Enter"){ e.preventDefault(); SRCH.q=inp.value; if(!SRCH.res||SRCH.res.list===undefined) draw(); go(SRCH.sel); }
+    if(e.key==="Escape"){ $("#modal").classList.remove("open"); } };
+  $("#sq-t").onclick=e=>{ const b=e.target.closest("[data-st]"); if(!b) return; SRCH.tipo=b.dataset.st; SRCH.sel=0; draw(); inp.focus(); };
+  $("#sq-r").onclick=e=>{ const d=e.target.closest("[data-si]"); if(d) go(+d.dataset.si); };
+  draw(); setTimeout(()=>{ inp.focus(); inp.select(); },30); }
+$("#b-search").onclick=openSearch;
+document.addEventListener("keydown",e=>{ if(!S) return; const typing=/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||"");
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){ e.preventDefault(); openSearch(); }
+  else if(e.key==="/"&&!typing&&!$("#modal.open")){ e.preventDefault(); openSearch(); } });
 $("#b-exp").onclick=exportXlsx;
 $("#b-expapp").onclick=exportApparati;
 
