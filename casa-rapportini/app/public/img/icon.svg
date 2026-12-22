@@ -1,25 +1,37 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <rect width="256" height="256" fill="#1c1c1c"/>
-  <!-- binari powerline -->
-  <path d="M0 206h92l14 14-14 14H0z" fill="#1296be"/>
-  <path d="M92 206h84l14 14-14 14H92l14-14z" fill="#0eb16c"/>
-  <path d="M176 206h80v28h-80l14-14z" fill="#bebe12"/>
-  <!-- foglio del rapporto -->
-  <rect x="58" y="34" width="140" height="156" fill="#ececec"/>
-  <rect x="98" y="24" width="60" height="22" rx="4" fill="#c8c8c8"/>
-  <rect x="106" y="30" width="44" height="10" fill="#1c1c1c"/>
-  <rect x="74" y="62" width="108" height="8" fill="#1c1c1c"/>
-  <rect x="74" y="82" width="52" height="6" fill="#545454"/><rect x="134" y="82" width="48" height="6" fill="#ff4dff"/>
-  <rect x="74" y="98" width="52" height="6" fill="#545454"/><rect x="134" y="98" width="48" height="6" fill="#ff4dff"/>
-  <rect x="74" y="114" width="52" height="6" fill="#545454"/><rect x="134" y="114" width="48" height="6" fill="#ff4dff"/>
-  <!-- binario -->
-  <rect x="74" y="150" width="108" height="5" fill="#1c1c1c"/>
-  <rect x="74" y="168" width="108" height="5" fill="#1c1c1c"/>
-  <rect x="80" y="144" width="7" height="35" fill="#3ab1ef"/>
-  <rect x="102" y="144" width="7" height="35" fill="#3ab1ef"/>
-  <rect x="124" y="144" width="7" height="35" fill="#3ab1ef"/>
-  <rect x="146" y="144" width="7" height="35" fill="#3ab1ef"/>
-  <rect x="168" y="144" width="7" height="35" fill="#3ab1ef"/>
-  <!-- spunta -->
-  <path d="M178 176l14 14 32-36" fill="none" stroke="#18ed93" stroke-width="12" stroke-linecap="square"/>
+  <defs>
+    <linearGradient id="acc" gradientUnits="userSpaceOnUse" x1="60" y1="40" x2="200" y2="200">
+      <stop offset="0" stop-color="#4df0a8"/><stop offset="1" stop-color="#5cb8ff"/>
+    </linearGradient>
+    <linearGradient id="rain" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="0">
+      <stop offset="0" stop-color="#4df0a8"/><stop offset=".35" stop-color="#5cb8ff"/><stop offset=".7" stop-color="#f0c96b"/><stop offset="1" stop-color="#ff6b6b"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#050b0d" stop-opacity=".2"/><stop offset=".75" stop-color="#050b0d" stop-opacity=".95"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="#050b0d"/>
+  <!-- pioggia di caratteri -->
+  <g fill="url(#rain)" opacity=".55">
+    <rect x="14" y="0" width="5" height="120" rx="2"/><rect x="36" y="20" width="5" height="70" rx="2"/>
+    <rect x="58" y="0" width="5" height="44" rx="2"/><rect x="196" y="8" width="5" height="96" rx="2"/>
+    <rect x="218" y="0" width="5" height="58" rx="2"/><rect x="238" y="16" width="5" height="80" rx="2"/>
+  </g>
+  <rect width="256" height="256" fill="url(#fade)"/>
+  <!-- foglio del rapporto con cornice a sfumatura -->
+  <rect x="64" y="30" width="128" height="160" rx="16" fill="url(#acc)"/>
+  <rect x="68" y="34" width="120" height="152" rx="13" fill="#0f1719"/>
+  <rect x="84" y="54" width="88" height="10" rx="5" fill="url(#acc)"/>
+  <rect x="84" y="80" width="42" height="8" rx="4" fill="#8fb9b4"/><rect x="134" y="80" width="38" height="8" rx="4" fill="#4df0a8"/>
+  <rect x="84" y="100" width="42" height="8" rx="4" fill="#8fb9b4"/><rect x="134" y="100" width="38" height="8" rx="4" fill="#5cb8ff"/>
+  <rect x="84" y="120" width="42" height="8" rx="4" fill="#8fb9b4"/><rect x="134" y="120" width="38" height="8" rx="4" fill="#f0c96b"/>
+  <path d="M90 156l12 12 26-28" fill="none" stroke="#4df0a8" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- binario: tre stati -->
+  <rect x="24" y="210" width="208" height="6" rx="3" fill="#d4efe6" opacity=".85"/>
+  <rect x="24" y="228" width="208" height="6" rx="3" fill="#d4efe6" opacity=".85"/>
+  <g>
+    <rect x="40" y="204" width="10" height="36" rx="3" fill="#4df0a8"/><rect x="86" y="204" width="10" height="36" rx="3" fill="#4df0a8"/>
+    <rect x="132" y="204" width="10" height="36" rx="3" fill="#5cb8ff"/><rect x="178" y="204" width="10" height="36" rx="3" fill="#5cb8ff"/>
+    <rect x="216" y="204" width="10" height="36" rx="3" fill="#f0c96b"/>
+  </g>
 </svg>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#141414">
+<meta name="theme-color" content="#050b0d">
 <title>Rapportini · Accesso</title>
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/icon-512.png">
@@ -11,46 +11,50 @@
 <link rel="stylesheet" href="style.css">
 <style>
   body { display: flex; flex-direction: column; min-height: 100vh; }
-  .acc-wrap { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 6vh 16px 40px; }
-  .acc { width: 100%; max-width: 440px; }
-  .acc .welcome { margin-bottom: 18px; }
-  .acc .logo-plaque img { width: 64px; height: 64px; }
-  .acc-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border-tab); }
-  .acc-tab { background: var(--bg-tabbar); border: 1px solid var(--bg-tab-new); border-bottom: 0; border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-    padding: 6px 14px; color: var(--fg-icon); cursor: pointer; font: 13px/18px var(--ui); }
-  .acc-tab.active { background: var(--bg-tab-active); color: var(--fg-default); border-color: var(--border-tab); margin-bottom: -1px; padding-bottom: 7px; }
-  .acc-form { background: var(--bg-tab-active); border: 1px solid var(--border-tab); border-top: 0; padding: 18px 16px; display: flex; flex-direction: column; gap: 12px; }
-  .acc-form .btn-primary { min-height: 40px; font-size: 14px; }
-  .msg { font: 13px/18px var(--ui); padding: 8px 10px; border: 1px solid; }
-  .msg.err { color: var(--status-error); border-color: var(--status-error); }
-  .msg.info { color: var(--accent-cyan); border-color: var(--accent-cyan); }
-  .acc-form input:invalid { border-color: var(--border-tab); }
-  .acc-form input:focus { border-color: var(--accent-cyan); }
-  #fCambio { border-top: 1px solid var(--border-tab); }
-  .ver { text-align: center; color: var(--fg-muted); font-size: 12px; margin-top: 18px; }
+  .acc-wrap { flex: 1; display: flex; align-items: flex-start; justify-content: center; padding: 7vh 16px 40px; }
+  .acc { width: 100%; max-width: 460px; }
+  .acc-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; margin-bottom: 20px; }
+  .acc-hero .logo-plaque img { width: 120px; height: 104px; }
+  .acc-hero .banner { margin: 0 !important; }
+  .acc-hero .feature-chips { justify-content: center; }
+  .acc-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 8px 8px 0; }
+  .acc-tabs { display: flex; gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-pill); }
+  .acc-tab { flex: 1; background: transparent; border: 0; border-radius: var(--radius-pill); height: 38px; color: var(--text-muted); cursor: pointer; font: 500 15px var(--ui); }
+  .acc-tab:hover { color: var(--text-strong); background: var(--surface-strong); }
+  .acc-tab.active { background: linear-gradient(90deg, var(--tint-accent-a), var(--tint-accent-b)); color: var(--text-strong); }
+  .acc-form { padding: 18px 12px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .acc-form .btn-primary { min-height: 44px; font-size: 15px; }
+  .msg { font: 14px/20px var(--ui); padding: 10px 12px; border-radius: var(--radius-md); }
+  .msg.err { color: var(--state-fault); background: var(--tint-fault); border: 1px dashed var(--state-fault); }
+  .msg.info { color: var(--state-info); background: var(--tint-info); border: 1px solid #5cb8ff55; }
+  .acc-form input:invalid { border-color: var(--border); }
+  .acc-form input:focus { border-color: var(--accent-a); }
+  .ver { text-align: center; color: var(--text-muted); font: 13px var(--mono); margin-top: 18px; }
 </style>
 </head>
 <body>
 <header class="tabbar">
-  <div class="tab tab-active"><span class="tab-num">1.</span> Rapportini · accesso</div>
+  <div class="brand">
+    <div class="logo-frame"><img src="img/vc-solutions-mix-freddo.png" alt="Monogramma VC Solutions" width="46" height="44"></div>
+    <div class="brand-text"><span class="brand-name">Rapportini</span><span class="brand-sub">VC Solutions · Vincenzo Danesi</span></div>
+  </div>
+  <div class="tabbar-spacer"></div>
+  <span class="chip chip-ok" id="plMode">accesso</span>
 </header>
 
 <div class="acc-wrap">
   <div class="acc">
-    <div class="welcome">
-      <div class="logo-plaque"><img src="img/vc-solutions-logo.jpg" alt="VC Solutions" width="64" height="64"></div>
-      <div>
-        <p class="banner"><span class="c-green">• Rapportini •</span></p>
-        <p class="muted">► rapporto giornaliero, congedi e trasferte</p>
-        <p class="muted">► ogni account vede <span class="c-magenta">solo i propri dati</span></p>
+    <div class="acc-hero">
+      <div class="logo-plaque"><img src="img/vc-solutions-mix-freddo.png" alt="Monogramma VC Solutions" width="120" height="104"></div>
+      <p class="banner"><span class="c-green">Rapportini</span> <span class="c-yellow">Rapporto giornaliero, congedi e trasferte</span></p>
+      <div class="feature-chips">
+        <span class="chip chip-info">○ Ogni account vede solo i suoi dati</span>
+        <span class="chip chip-gold">◆ Sul tuo Umbrel</span>
       </div>
     </div>
 
-    <div class="prompt-line" aria-hidden="true">
-      <span class="seg seg-date">⌂ rapportini</span><span class="seg seg-time" id="plMode">accesso</span><span class="seg seg-path">~/login</span><span class="cursor"></span>
-    </div>
-
-    <div class="acc-tabs" id="tabs">
+    <div class="acc-card">
+<div class="acc-tabs" id="tabs">
       <button class="acc-tab active" data-m="accedi" type="button">Accedi</button>
       <button class="acc-tab" data-m="registrati" type="button">Registrati</button>
     </div>
@@ -77,6 +81,7 @@
       <button class="btn btn-primary" type="submit">Salva e continua</button>
       <button class="btn" type="button" id="cEsci">Esci</button>
     </form>
+    </div>
 
     <p class="ver" id="ver"></p>
   </div>
