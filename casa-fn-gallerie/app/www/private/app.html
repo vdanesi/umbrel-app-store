@@ -142,6 +142,7 @@ table.t tr.tot td{border-top:1px solid var(--border-tab);color:var(--fg);font-we
 /* modal */
 #modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;z-index:3000;align-items:center;justify-content:center}
 #modal.open{display:flex}
+.bar{display:none!important}
 .srch{max-width:980px;margin:0 auto}.srch #sq{font-size:16px;padding:8px 10px}
 .sres{display:flex;align-items:center;gap:10px;padding:7px 9px;border:1px solid var(--line);margin-bottom:4px;cursor:pointer;background:var(--bg-tabbar)}
 .sres:hover,.sres.sel{border-color:var(--green)}.sres mark{background:rgba(222,220,18,.35);color:inherit;padding:0}
@@ -1011,7 +1012,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <ul class="tl" id="slist"></ul>
     </aside>
     <div id="mapwrap"><div class="pz" id="pz-map"></div><div id="leaf"></div>
-      <div id="maplogo" title="FERROVIENORD · Nuovi lavori TVCC gallerie · Avanzamento lavori"><img id="logo2" alt="VC Solutions"><span><b>FERROVIENORD</b>Nuovi lavori TVCC gallerie</span><a href="#" id="maplogo-tot" class="val mono" title="apri il riepilogo"></a></div>
+      <div id="maplogo" title="FERROVIENORD · Nuovi lavori TVCC gallerie · impianto realizzato"><img id="logo2" alt="VC Solutions"><span><b>FERROVIENORD</b>Nuovi lavori TVCC gallerie</span><a href="#" id="maplogo-tot" class="val mono" title="apri il riepilogo"></a></div>
       <div id="mapsw"><button class="btn sm on" data-mm="schema">Schema rete</button><button class="btn sm" data-mm="reale">Mappa reale</button><button class="btn sm on" id="b-sedi" title="Mostra / nascondi le sedi (stazioni) da Quadri & Fibra" style="margin-left:6px;border-left:1px solid var(--border-tab)">● Sedi</button><button class="btn sm on" id="b-pl" title="Mostra / nascondi i passaggi a livello">✕ PL</button><button class="btn sm on" id="b-cams" title="Mostra / nascondi le telecamere dello schema PDF">📷 TVCC</button><button class="btn sm on" id="b-vg" title="Mostra / nascondi le vasche di giunzione">▣ Vasche</button><button class="btn sm" id="b-coord" title="Trova la km della linea da coordinate GPS o da una foto">⌖ km da GPS</button><button class="btn sm" id="b-rail" title="Scarica il tracciato reale della ferrovia da OpenStreetMap e aggancia gallerie e POI ai binari">⟲ Allinea ferrovia</button><button class="btn sm" id="b-addlayer" title="Aggiungi uno sfondo gratuito (tessere XYZ o WMS, es. ortofoto regionale). Shift+clic per rimuovere quelli aggiunti">+ sfondo</button></div>
       <div class="hint" id="leafhint"></div></div>
     <aside id="drawer"></aside>
@@ -1181,13 +1182,13 @@ const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">
 const uid = ()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
 const now = ()=>new Date().toISOString();
 const fmtD = iso=>{const d=new Date(iso);return d.toLocaleDateString("it-IT")+" "+d.toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"})};
-const pctTxt = p=>Math.round(p*100)+"%";
+const pctTxt = p=>"";
 
 function emptyQuadro(){return {codice:"",progressiva:"",imbocco:"",alimFonte:"",alimPotenza:"",switchModello:"",switchIP:"",subnet:"",gateway:"",vlan:"",cavoFO:"",fibre:"",porte:"",extra:[]};}
 function normBox(b){
   b.id ||= uid(); b.etichetta ??= ""; b.note ??= ""; b.quadro = Object.assign(emptyQuadro(), b.quadro||{});
-  b.checks = Object.assign(Object.fromEntries(BOX_K.map(k=>[k[0],false])), b.checks||{});
-  b.tvcc = (b.tvcc||[]).map(t=>{t.id ||= uid(); t.checks=Object.assign(Object.fromEntries(TV_K.map(k=>[k[0],false])),t.checks||{}); t.ntelec = Number(t.ntelec)||0; t.cams ||= []; return t;});
+  b.checks = Object.fromEntries(BOX_K.map(k=>[k[0],true]));
+  b.tvcc = (b.tvcc||[]).map(t=>{t.id ||= uid(); t.checks=Object.fromEntries(TV_K.map(k=>[k[0],true])); t.ntelec = Number(t.ntelec)||0; t.cams ||= []; return t;});
   return b;
 }
 function buildFromExcel(groups, prev){
@@ -1347,7 +1348,7 @@ function addPOI(x,y){
 /* ======================= SIDEBAR ======================= */
 let renderSide; renderSide=function(){
   const p=totPct(), a=allBoxes(); const tot=S.tratte.reduce((s,t)=>{const c=trCounts(t);s.p+=c.pali;s.t+=c.tel;return s},{p:0,t:0});
-  $("#tot-pct").textContent=pctTxt(p); $("#tot-bar").style.width=(p*100)+"%"; if($("#maplogo-tot")) $("#maplogo-tot").textContent=pctTxt(p); $("#tot-sub").textContent=`${a.length} box · ${tot.p} pali · ${tot.t} tvcc`;
+  $("#tot-pct").textContent=pctTxt(p); $("#tot-bar").style.width=(p*100)+"%"; if($("#maplogo-tot")) $("#maplogo-tot").textContent="✔ realizzato"; $("#tot-sub").textContent=`${a.length} box · ${tot.p} pali · ${tot.t} tvcc`;
   $("#tlist").innerHTML = S.tratte.map(t=>{ const q=trPct(t); return `<li data-id="${t.id}" class="${UI.sel===t.id?"sel":""}"><div class="row"><span>${esc(t.nome)}</span><span class="val">${pctTxt(q)}</span></div><div class="bar"><i style="width:${q*100}%"></i></div><div class="dim mono" style="font-size:11px;margin-top:3px">${esc(t.linea||"—")} · ${t.boxes.length} box</div></li>`; }).join("");
 }
 const _rs=renderSide; renderSide=function(){ _rs(); renderSedeList(); };
@@ -1459,7 +1460,7 @@ function dSt(t){
 }
 
 /* ======================= SCHEDA DELL'OGGETTO SELEZIONATO (box / PL) ======================= */
-const BTABS=[["lav","Lavori"],["qu","Quadro"],["cam","Telecamere"],["doc","Documenti"],["note","Note e storico"]];
+const BTABS=[["lav","Punti TVCC"],["qu","Quadro"],["cam","Telecamere"],["doc","Documenti"],["note","Note e storico"]];
 const PTABS=[["qu","Quadro"],["rete","Rete e apparati"],["doc","Documenti"],["note","Note"]];
 const Q_GROUPS=[["Identificazione",[["codice","Codice quadro","es. PL25ACC"],["progressiva","Progressiva km","es. 40+540"],["imbocco","Galleria / imbocco",""]]],
   ["Alimentazione",[["alimFonte","Alimentazione da","es. FV Vello, casa cantoniera, PL 28"],["alimPotenza","Fornitura","es. Enel 220 V 6 kW"]]],
@@ -1522,14 +1523,11 @@ function renderBoxCard(t,b){
   $(".db",dr).scrollTop=keep;
 }
 function bLav(t,b){
-  return `<div class="dim" style="font-size:11px;margin-bottom:4px">LAVORAZIONI DEL BOX</div>
-    <div class="chks">${BOX_K.map(([k,l])=>`<button class="chk ${b.checks[k]?"y":""}" data-act="bk" data-k="${k}"><span class="m">${chk(b.checks[k])}</span>${l}</button>`).join("")}</div>
-    <div class="dim" style="font-size:11px;margin:12px 0 4px">PUNTI TVCC</div>
-    <table class="tv"><thead><tr><th>Punto TVCC</th><th>N° telec.</th>${TV_K.map(k=>`<th>${k[1]}</th>`).join("")}<th></th></tr></thead><tbody>
-    ${b.tvcc.map((v,vi)=>`<tr data-v="${vi}"><td><input class="f num" data-f="punto" value="${esc(v.punto)}"></td><td><input class="f num" type="number" min="0" data-f="ntelec" value="${esc(v.ntelec)}"></td>
-      ${TV_K.map(([k])=>`<td class="c ${v.checks[k]?"y":""}" data-act="tk" data-k="${k}" title="${k}">${chk(v.checks[k])}</td>`).join("")}<td><button class="btn sm danger" data-act="deltv" title="Rimuovi punto">✕</button></td></tr>`).join("")}
+  return `<div class="dim" style="font-size:11px;margin-bottom:4px">PUNTI TVCC DEL BOX <span style="color:var(--ok)">· lavori completati</span></div>
+    <table class="tv"><thead><tr><th>Punto TVCC</th><th>N° telecamere</th><th></th></tr></thead><tbody>
+    ${b.tvcc.map((v,vi)=>`<tr data-v="${vi}"><td><input class="f num" data-f="punto" value="${esc(v.punto)}"></td><td><input class="f num" type="number" min="0" data-f="ntelec" value="${esc(v.ntelec)}"></td><td><button class="btn sm danger" data-act="deltv" title="Rimuovi punto">✕</button></td></tr>`).join("")}
     </tbody></table>
-    <div class="row-flex" style="margin-top:6px"><button class="btn sm" data-act="addtv">+ punto TVCC</button><button class="btn sm" data-act="allbox">tutto ✔</button></div>
+    <div class="row-flex" style="margin-top:6px"><button class="btn sm" data-act="addtv">+ punto TVCC</button></div>
     ${b.upd?`<div class="dim mono" style="font-size:11px;margin-top:8px">ultimo aggiornamento ${fmtD(b.upd)}</div>`:""}`;
 }
 function bQu(t,b){
@@ -1998,7 +1996,7 @@ dr.addEventListener("click",async e=>{
     case "bk": b.checks[a.dataset.k]=!b.checks[a.dataset.k]; b.upd=now(); logEv(t,`BOX ${b.n} · ${BOX_K.find(k=>k[0]===a.dataset.k)[1]} ${b.checks[a.dataset.k]?"✔ fatto":"✘ annullato"}`); break;
     case "tk": v.checks[a.dataset.k]=!v.checks[a.dataset.k]; b.upd=now(); logEv(t,`BOX ${b.n} · TVCC ${v.punto} · ${TV_K.find(k=>k[0]===a.dataset.k)[1]} ${v.checks[a.dataset.k]?"✔ fatto":"✘ annullato"}`); break;
     case "allbox": { const all=BOX_K.every(([k])=>b.checks[k])&&b.tvcc.every(x=>TV_K.every(([k])=>x.checks[k])); BOX_K.forEach(([k])=>b.checks[k]=!all); b.tvcc.forEach(x=>TV_K.forEach(([k])=>x.checks[k]=!all)); b.upd=now(); logEv(t,`BOX ${b.n} · tutte le lavorazioni ${!all?"✔ completate":"✘ azzerate"}`); break; }
-    case "addtv": b.tvcc.push({id:uid(),punto:b.tvcc.length+1,ntelec:1,checks:Object.fromEntries(TV_K.map(k=>[k[0],false])),cams:[]}); logEv(t,`BOX ${b.n} · aggiunto punto TVCC`); break;
+    case "addtv": b.tvcc.push({id:uid(),punto:b.tvcc.length+1,ntelec:1,checks:Object.fromEntries(TV_K.map(k=>[k[0],true])),cams:[]}); logEv(t,`BOX ${b.n} · aggiunto punto TVCC`); break;
     case "deltv": if(!confirm("Rimuovere il punto TVCC "+v.punto+"?")) return; b.tvcc.splice(+tr.dataset.v,1); logEv(t,`BOX ${b.n} · rimosso punto TVCC`); break;
     case "addbox": { const nums=allBoxes().map(x=>parseInt(x.n)).filter(n=>!isNaN(n)); const n=prompt("Numero / nome del nuovo box:", String((Math.max(0,...nums))+1)); if(!n) return; const nb=normBox({n,checks:{},tvcc:[{punto:1,ntelec:1,checks:{}}]}); t.boxes.push(nb); logEv(t,`aggiunto BOX ${n}`); UI.box=nb.id; UI.btab="lav"; break; }
     case "placet": startPlace({tid:t.id}); return;
@@ -2135,18 +2133,13 @@ function renderRiep(){
   const tot=S.tratte.map(t=>({t,c:trCounts(t),p:trPct(t)})); const sum=tot.reduce((s,x)=>({box:s.box+x.c.box,pali:s.pali+x.c.pali,tel:s.tel+x.c.tel}),{box:0,pali:0,tel:0});
   const bx=allBoxes(); const cnt=(arr,fn)=>arr.filter(fn).length;
   const tvs=bx.flatMap(b=>b.tvcc);
-  $("#v-riep").innerHTML = `<div class="welcome"><div class="h-green" style="font-size:16px">• Avanzamento Lavori Gallerie – TVCC imbocchi •</div><div class="h-yellow">(FERROVIENORD · linea Brescia – Iseo – Edolo)</div>
-    <div class="kpis"><div><span>Totale lavorazione</span><b class="val big">${pctTxt(totPct())}</b></div><div><span>Box</span><b class="val big">${sum.box}</b></div><div><span>Totale pali (punti TVCC)</span><b class="val big">${sum.pali}</b></div><div><span>Totale TVCC</span><b class="val big">${sum.tel}</b></div></div>
+  $("#v-riep").innerHTML = `<div class="welcome"><div class="h-green" style="font-size:16px">• Nuovi lavori TVCC gallerie – impianto realizzato •</div><div class="h-yellow">(FERROVIENORD · linea Brescia – Iseo – Edolo · lavori completati${S.definitivo?" il "+fmtD(S.definitivo).slice(0,10):""})</div>
+    <div class="kpis"><div><span>Box</span><b class="val big">${sum.box}</b></div><div><span>Totale pali (punti TVCC)</span><b class="val big">${sum.pali}</b></div><div><span>Totale TVCC</span><b class="val big">${sum.tel}</b></div></div>
     <div class="row-flex" style="margin-top:12px"><button class="btn" onclick="window.print()">🖶 Stampa riepilogo</button><button class="btn" id="r-exp">⇧ Esporta Excel</button><button class="btn" id="r-expapp" title="Tutti gli apparati con km, dati e coordinate GPS">📍 Esporta apparati (km e GPS)</button><span class="dim mono" style="font-size:11.5px">aggiornato ${fmtD(now())}</span></div></div>
     <div class="h-green" style="margin:6px 0">• Per tratta <span class="dim" style="font-size:12px">(clic = apri sulla mappa)</span> •</div>
-    <table class="t" style="max-width:1100px"><thead><tr><th>Tratta / POI</th><th>Linea</th><th class="r">Box</th><th class="r">Pali</th><th class="r">TVCC</th><th style="width:260px">Avanzamento</th><th class="r">%</th></tr></thead><tbody>
-    ${tot.map(x=>`<tr style="cursor:pointer" data-id="${x.t.id}"><td>${esc(x.t.nome)}</td><td class="dim">${esc(x.t.linea)}</td><td class="r mono">${x.c.box}</td><td class="r mono">${x.c.pali}</td><td class="r mono">${x.c.tel}</td><td><div class="bar"><i style="width:${x.p*100}%"></i></div></td><td class="r val">${pctTxt(x.p)}</td></tr>`).join("")}
-    <tr class="tot"><td>Totale</td><td></td><td class="r mono">${sum.box}</td><td class="r mono">${sum.pali}</td><td class="r mono">${sum.tel}</td><td><div class="bar"><i style="width:${totPct()*100}%"></i></div></td><td class="r val">${pctTxt(totPct())}</td></tr></tbody></table>
-    <div class="h-green" style="margin:22px 0 6px">• Per lavorazione •</div>
-    <table class="t" style="max-width:1100px"><thead><tr><th>Lavorazione</th><th class="r">Fatte</th><th class="r">Totali</th><th style="width:260px"></th><th class="r">%</th></tr></thead><tbody>
-    ${BOX_K.map(([k,l])=>{const y=cnt(bx,b=>b.checks[k]),n=bx.length;return `<tr><td><span class="info">BOX</span> ${l}</td><td class="r mono">${y}</td><td class="r mono">${n}</td><td><div class="bar"><i style="width:${n?y/n*100:0}%"></i></div></td><td class="r val">${n?pctTxt(y/n):"–"}</td></tr>`}).join("")}
-    ${TV_K.map(([k,l])=>{const y=cnt(tvs,v=>v.checks[k]),n=tvs.length;return `<tr><td><span class="info">TVCC</span> ${l}</td><td class="r mono">${y}</td><td class="r mono">${n}</td><td><div class="bar"><i style="width:${n?y/n*100:0}%"></i></div></td><td class="r val">${n?pctTxt(y/n):"–"}</td></tr>`}).join("")}
-    </tbody></table>
+    <table class="t" style="max-width:1100px"><thead><tr><th>Tratta / POI</th><th>Linea</th><th class="r">Box</th><th class="r">Pali</th><th class="r">TVCC</th></tr></thead><tbody>
+    ${tot.map(x=>`<tr style="cursor:pointer" data-id="${x.t.id}"><td>${esc(x.t.nome)}</td><td class="dim">${esc(x.t.linea)}</td><td class="r mono">${x.c.box}</td><td class="r mono">${x.c.pali}</td><td class="r mono">${x.c.tel}</td></tr>`).join("")}
+    <tr class="tot"><td>Totale</td><td></td><td class="r mono">${sum.box}</td><td class="r mono">${sum.pali}</td><td class="r mono">${sum.tel}</td></tr></tbody></table>
     <div class="h-green" style="margin:22px 0 6px">• Sedi / stazioni <span class="dim">(${(S.sedi||[]).length})</span> <span class="dim" style="font-size:12px">(clic = apri sulla mappa)</span> •</div>
     <div class="row-flex" style="max-width:1100px;margin-bottom:6px"><input class="f" id="rsq" placeholder="cerca sede…" style="max-width:320px" value="${esc(UI.rsq||"")}"><span class="dim" style="font-size:12px" id="rsn"></span></div>
     <div class="sgrid" id="rslist">${riepSedi()}</div>
@@ -2156,7 +2149,7 @@ function renderRiep(){
     </tbody></table><p class="dim" style="font-size:12px;max-width:1100px">${(S.sedi||[]).length} sedi in archivio, ${(S.sedi||[]).filter(s=>s.quadri.length).length} con quadri censiti${(S.sedi||[]).some(s=>s.lat==null)?` · senza coordinate: ${(S.sedi||[]).filter(s=>s.lat==null).map(s=>esc(s.nome)).join(", ")}`:""}.</p>
     <div class="h-green" style="margin:22px 0 6px">• Box con note aperte •</div>
     <table class="t" style="max-width:1100px"><thead><tr><th>Tratta</th><th>Box</th><th class="r">%</th><th>Note</th></tr></thead><tbody>
-    ${S.tratte.flatMap(t=>t.boxes.filter(b=>b.note).map(b=>`<tr><td>${esc(t.nome)}</td><td class="mono">BOX ${esc(b.n)}</td><td class="r val">${pctTxt(boxPct(b))}</td><td>${esc(b.note)}</td></tr>`)).join("")||`<tr><td colspan="4" class="dim">nessuna nota</td></tr>`}
+    ${S.tratte.flatMap(t=>t.boxes.filter(b=>b.note).map(b=>`<tr><td>${esc(t.nome)}</td><td class="mono">BOX ${esc(b.n)}</td><td>${esc(b.note)}</td></tr>`)).join("")||`<tr><td colspan="4" class="dim">nessuna nota</td></tr>`}
     </tbody></table>`;
 }
 $("#v-riep").addEventListener("input",e=>{ if(e.target.id!=="rsq") return; UI.rsq=e.target.value; $("#rslist").innerHTML=riepSedi(); });
@@ -2300,7 +2293,7 @@ function apparatiRows(){
   for(const t of S.tratte) for(const b of t.boxes){ const pb=pdfBoxOf(t,b), q=b.quadro||{}, pi=posInfo(b.lat,b.lng), km=pb?pb.km:pi.km;
     push({tipo:"Box",nome:"BOX "+b.n,dove:[t.nome,b.etichetta].filter(Boolean).join(" · "),km,linea:lineaOf(km),off:pi.off,lat:b.lat,lng:b.lng,fonte:b.lat==null?"":b.geoPdf?"dallo schema imbocchi":"posizionato a mano",
       dati:[q.codice&&"quadro "+q.codice,q.switchModello&&"switch "+q.switchModello,q.alimFonte&&"alim. "+q.alimFonte,q.alimPotenza,q.cavoFO&&"cavo "+q.cavoFO,q.vlan&&"VLAN "+q.vlan].filter(Boolean).join(" · "),
-      ip:q.switchIP||"",stato:pctTxt(boxPct(b))+" avanzamento",note:b.note||""});
+      ip:q.switchIP||"",stato:"realizzato",note:b.note||""});
     const sym=pdfCamsOf(t.id,b.n).slice().sort((x,y)=>x.km-y.km); let si=0, used=0;
     allCams().filter(r=>r.b===b).forEach(r=>{ let ll=null, k=null, f="";
       const s=sym[si]; if(s){ ll=kmPoint(s.km,s.lato==="sotto"?-9:9); k=s.km; f="dallo schema imbocchi"; used++; if(used>=s.n){ si++; used=0; } }
@@ -2344,7 +2337,7 @@ function searchIndex(){
     add({tipo:"Tratta",label:t.nome,sub:t.linea,f:[["Stazioni",t.staz],["Note",t.note]],go:()=>select(t.id,true)});
     for(const g of (t.gallerie||[])) add({tipo:"Galleria",label:g.nome,sub:`${t.nome} · km ${g.kin}–${g.kout||"?"}`,km:parseKm(g.kin),f:[["Lunghezza",g.len]],go:()=>{ UI.dtab="ga"; select(t.id,true); }});
     for(const b of t.boxes){ const pb=pdfBoxOf(t,b);
-      add({tipo:"Box",label:"BOX "+b.n,sub:[t.nome,b.etichetta].filter(Boolean).join(" · "),km:pb?pb.km:null,f:[...qv(b.quadro),["Note",b.note],["Avanzamento",pctTxt(boxPct(b))]],go:()=>openBox(t.id,b.id,"qu",true)}); } }
+      add({tipo:"Box",label:"BOX "+b.n,sub:[t.nome,b.etichetta].filter(Boolean).join(" · "),km:pb?pb.km:null,f:[...qv(b.quadro),["Note",b.note]],go:()=>openBox(t.id,b.id,"qu",true)}); } }
   allCams().forEach(r=>add({tipo:"Telecamera",label:r.cod,sub:`${r.t.nome} · BOX ${r.b.n} · punto ${r.v.punto}`,km:(pdfBoxOf(r.t,r.b)||{}).km,
     f:[["IP",r.c.ip],["Modello",modName(r.c.modelId)||r.c.modello],["MAC",r.c.mac],["Seriale",r.c.seriale],["VLAN",r.c.vlan],["Stato",r.c.stato],["Note",r.c.note]],go:()=>openBox(r.t.id,r.b.id,"cam",true)}));
   for(const p of (S.pl||[])){ const r=p.rete, s=r&&r.sw, km=p.ramo?p.kmRamo:p.km;
@@ -3619,8 +3612,7 @@ function boxPopup(t,b,compact){
     ${compact?"":`<div class="h-green mono">BOX ${esc(b.n)} · ${esc(t.nome)}</div>${b.etichetta?`<div class="h-yellow">(${esc(b.etichetta)})</div>`:""}`}
     ${compact?`<div class="h-green mono" style="font-size:12px">BOX ${esc(b.n)}${b.etichetta?` · ${esc(b.etichetta)}`:""}</div>`:""}
     <div class="row-flex" style="margin:3px 0"><span class="val">${pctTxt(p)}</span><div class="bar" style="flex:1;min-width:120px"><i style="width:${p*100}%"></i></div><span class="dim mono" style="font-size:11px">${b.tvcc.length} punti · ${cams.length} tvcc</span></div>
-    <table class="pt"><tr>${BOX_K.map(([k,l])=>`<th>${l}</th>`).join("")}</tr><tr>${BOX_K.map(([k])=>`<td>${mk(b.checks[k])}</td>`).join("")}</tr></table>
-    ${b.tvcc.length?`<table class="pt"><tr><th>Punto</th><th>Tel.</th>${TV_K.map(([k,l])=>`<th>${l}</th>`).join("")}</tr>${b.tvcc.map(v=>`<tr><td class="mono">P${esc(v.punto)}</td><td class="mono">${esc(v.ntelec)}</td>${TV_K.map(([k])=>`<td>${mk(v.checks[k])}</td>`).join("")}</tr>`).join("")}</table>`:""}
+    ${b.tvcc.length?`<table class="pt"><tr><th>Punto TVCC</th><th>Telecamere</th></tr>${b.tvcc.map(v=>`<tr><td class="mono">P${esc(v.punto)}</td><td class="mono">${esc(v.ntelec)}</td></tr>`).join("")}</table>`:""}
     <div class="info" style="font-size:11.5px;margin-top:5px">Config. quadro</div>${quadroKV(q,{progressiva:pb?kmTxt(pb.km)+" (schema)":null,imbocco:b.etichetta||null})}
     ${cams.length?`<table class="pt"><tr><th>Telecamera</th><th>IP</th><th>Modello</th><th>Stato</th></tr>${cams.map(r=>`<tr><td class="mono">${esc(r.cod)}</td><td>${ipCell(r.c.ip)}</td><td>${esc(modName(r.c.modelId)||r.c.modello||"")||`<span class="dim">—</span>`}</td><td>${esc(r.c.stato||"")||`<span class="dim">—</span>`}</td></tr>`).join("")}</table>`:""}
     ${path?`<div style="font-size:11.5px;margin-top:4px"><span class="info">Fibra:</span> <span class="mono">${esc(path)}</span></div>`:""}
@@ -3643,6 +3635,8 @@ document.addEventListener("click",e=>{ const o=e.target.closest("[data-openbox]"
   FILES = ok? await DB.allFiles() : [];
   if(!S.sedi){ mergeSedi(convertQF(QF_INIT), QF_INIT.exportedAt); if(ok) DB.set("state",JSON.stringify(S)); }
   qfInit(); qfRebuild();
+  if(!S.definitivo){ try{ if(ok&&!SRV) await DB.set("state_prima_definitivo",JSON.stringify(S)); }catch(_){}
+    S.tratte.forEach(tr=>{ tr.boxes=tr.boxes.map(normBox); (tr.log ||= []).push({d:now(),t:"lavori completati: impianto definitivo"}); }); S.definitivo=now(); if(ok) DB.set("state",JSON.stringify(S)); }
   S.tratte.forEach(ensureGeo); applyPdfGeo(); ensurePL(); $("#b-pl").classList.toggle("on",S.showPL!==false); const swSeedK="v2|"+SWPL_SEED.length+"|"+JSON.stringify(SWPL_SEED[1]||"");
   if(PLNET_SEED.length && S.plNetSeed!==PLNET_SEED.length+"|"+JSON.stringify(PLNET_SEED[2]||"")){ mergePLNet(parsePLNet(PLNET_SEED),"Excel rete PL"); S.plNetSeed=PLNET_SEED.length+"|"+JSON.stringify(PLNET_SEED[2]||""); if(ok) DB.set("state",JSON.stringify(S)); } else plNetGeo();
   if(SWPL_SEED.length && S.swSeed!==swSeedK){ mergeSwPL(parseSwPL(SWPL_SEED)); S.swSeed=swSeedK; if(ok) DB.set("state",JSON.stringify(S)); }

@@ -4,7 +4,7 @@ name: FN Avanzamento Gallerie
 tagline: Nuovi lavori TVCC nelle gallerie con avanzamento, quadri e fibra
 icon: https://raw.githubusercontent.com/vdanesi/umbrel-app-store/main/casa-fn-gallerie/icon.svg
 category: files
-version: "1.10.1"
+version: "2.0.0"
 port: 8742
 description: >-
   Mappa della linea Brescia–Iseo–Edolo con l'avanzamento dei nuovi lavori TVCC nelle gallerie.
@@ -31,10 +31,10 @@ repo: https://github.com/vdanesi/umbrel-app-store
 support: https://github.com/vdanesi/umbrel-app-store/issues
 gallery: []
 releaseNotes: >-
-  Nuova ricerca: pulsante "Cerca" (anche Ctrl+K o il tasto /) per trovare box, telecamere,
-  PL, vasche, stazioni, gallerie, documenti e modelli scrivendo un numero, un IP anche
-  parziale, un MAC, un seriale, un codice di giunto, una progressiva km o qualsiasi dato
-  inserito. Filtri per tipo e apertura diretta della scheda.
+  Lavori completati: tutte le lavorazioni di box e punti TVCC risultano fatte e l'impianto
+  è definitivo. Tolti percentuali, barre e tabella di avanzamento; la scheda "Lavori" del
+  box diventa "Punti TVCC" (punti e numero di telecamere). Il passaggio avviene una sola
+  volta all'apertura e resta nello storico delle tratte.
 dependencies: []
 path: ""
 defaultUsername: ""
