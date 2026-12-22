@@ -1,18 +1,36 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-  <rect width="256" height="256" fill="#1c1c1c"/>
-  <!-- strada powerline -->
-  <path d="M0 196h92l14 14-14 14H0z" fill="#1296be"/>
-  <path d="M92 196h84l14 14-14 14H92l14-14z" fill="#0eb16c"/>
-  <path d="M176 196h80v28h-80l14-14z" fill="#bebe12"/>
+  <defs>
+    <linearGradient id="acc" gradientUnits="userSpaceOnUse" x1="36" y1="68" x2="220" y2="176">
+      <stop offset="0" stop-color="#f0c96b"/><stop offset="1" stop-color="#ff7a59"/>
+    </linearGradient>
+    <linearGradient id="rain" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="256" y2="0">
+      <stop offset="0" stop-color="#ff5c7a"/><stop offset=".35" stop-color="#f0c96b"/><stop offset=".7" stop-color="#5cb8ff"/><stop offset="1" stop-color="#4df0a8"/>
+    </linearGradient>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b0707" stop-opacity=".2"/><stop offset=".75" stop-color="#0b0707" stop-opacity=".95"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" fill="#0b0707"/>
+  <!-- pioggia di caratteri -->
+  <g fill="url(#rain)" opacity=".55">
+    <rect x="18" y="0" width="5" height="120" rx="2"/><rect x="40" y="20" width="5" height="70" rx="2"/>
+    <rect x="62" y="0" width="5" height="44" rx="2"/><rect x="86" y="8" width="5" height="96" rx="2"/>
+    <rect x="110" y="0" width="5" height="58" rx="2"/><rect x="134" y="16" width="5" height="40" rx="2"/>
+    <rect x="158" y="0" width="5" height="84" rx="2"/><rect x="182" y="4" width="5" height="50" rx="2"/>
+    <rect x="206" y="0" width="5" height="110" rx="2"/><rect x="230" y="12" width="5" height="64" rx="2"/>
+  </g>
+  <rect width="256" height="256" fill="url(#fade)"/>
+  <!-- strada: tre stati -->
+  <rect x="24" y="204" width="64" height="10" rx="5" fill="#4df0a8"/>
+  <rect x="98" y="204" width="64" height="10" rx="5" fill="#5cb8ff"/>
+  <rect x="172" y="204" width="60" height="10" rx="5" fill="#f0c96b"/>
   <!-- camper -->
-  <path d="M40 84h120l14 14v74H40z" fill="#ececec"/>
-  <path d="M40 84h100c0-14-10-24-24-24H56c-9 0-16 7-16 16z" fill="#ececec"/>
-  <path d="M174 110h22l22 30v32h-44z" fill="#ececec"/>
-  <path d="M180 116h14l16 22h-30z" fill="#1c1c1c"/>
-  <rect x="58" y="100" width="34" height="24" fill="#1c1c1c"/>
-  <rect x="106" y="100" width="34" height="24" fill="#1c1c1c"/>
-  <rect x="40" y="140" width="134" height="6" fill="#ff4dff"/>
-  <circle cx="78" cy="174" r="17" fill="#1c1c1c"/><circle cx="78" cy="174" r="11" fill="#c8c8c8"/>
-  <circle cx="190" cy="174" r="17" fill="#1c1c1c"/><circle cx="190" cy="174" r="11" fill="#c8c8c8"/>
-  <rect x="214" y="44" width="10" height="20" fill="#b4b4c0"/>
+  <path d="M36 92c0-14 10-24 24-24h78c14 0 24 10 24 24v6h-126z" fill="url(#acc)"/>
+  <path d="M36 98h126l14 14h20l24 32v30H36z" fill="url(#acc)"/>
+  <rect x="54" y="108" width="34" height="24" rx="5" fill="#0b0707"/>
+  <rect x="100" y="108" width="34" height="24" rx="5" fill="#0b0707"/>
+  <path d="M178 118h16l17 24h-33z" fill="#0b0707"/>
+  <rect x="36" y="150" width="184" height="6" fill="#0b0707" opacity=".35"/>
+  <circle cx="76" cy="176" r="19" fill="#0b0707"/><circle cx="76" cy="176" r="10" fill="#f3e2d3"/>
+  <circle cx="186" cy="176" r="19" fill="#0b0707"/><circle cx="186" cy="176" r="10" fill="#f3e2d3"/>
 </svg>

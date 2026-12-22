@@ -10,7 +10,7 @@
   const fmtDate = d => d ? d.toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
   const nav = (lat, lon) => {
     const ll = `${(+lat).toFixed(6)},${(+lon).toFixed(6)}`;
-    return `<span class="navlinks">➤ Naviga: <a href="https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a>` +
+    return `<span class="navlinks">→ Naviga: <a href="https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a>` +
       `<a href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">Waze</a>` +
       `<a href="https://maps.apple.com/?daddr=${ll}&dirflg=d" target="_blank" rel="noopener">Apple</a>` +
       `<a href="https://osmand.net/map?pin=${ll}#15/${(+lat).toFixed(5)}/${(+lon).toFixed(5)}" target="_blank" rel="noopener">OsmAnd</a></span>`;
@@ -64,10 +64,10 @@
     }
     layer.clearLayers();
     if (t.route?.current && t.route.geometry?.length) {
-      L.polyline(t.route.geometry, { color: '#000', weight: 8, opacity: .55 }).addTo(layer);
-      L.polyline(t.route.geometry, { color: '#ff4dff', weight: 4.5, opacity: .95 }).addTo(layer);
+      L.polyline(t.route.geometry, { color: '#0b0707', weight: 9, opacity: .7 }).addTo(layer);
+      L.polyline(t.route.geometry, { color: '#ff7a59', weight: 4.5, opacity: .95 }).addTo(layer);
     } else if (t.stops.length > 1) {
-      L.polyline(t.stops.map(s => [s.lat, s.lon]), { color: '#ececec', weight: 2, dashArray: '6 6', opacity: .7 }).addTo(layer);
+      L.polyline(t.stops.map(s => [s.lat, s.lon]), { color: '#f0c96b', weight: 2, dashArray: '6 6', opacity: .8 }).addTo(layer);
     }
     t.stops.forEach((s, i) => L.marker([s.lat, s.lon], {
       icon: L.divIcon({ className: '', html: `<div class="stop-marker k-${s.kind}">${i + 1}</div>`, iconSize: [26, 26], iconAnchor: [13, 13], popupAnchor: [0, -14] }), title: s.name

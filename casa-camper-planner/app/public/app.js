@@ -478,10 +478,10 @@ function renderRoute() {
   const t = state.trip;
   const fresh = t.route && t.route.signature === routeSignature(t);
   if (fresh && t.route.geometry?.length) {
-    L.polyline(t.route.geometry, { color: '#000', weight: 8, opacity: .55 }).addTo(routeLayer);
-    L.polyline(t.route.geometry, { color: '#ff4dff', weight: 4.5, opacity: .95 }).addTo(routeLayer);
+    L.polyline(t.route.geometry, { color: '#0b0707', weight: 9, opacity: .7 }).addTo(routeLayer);
+    L.polyline(t.route.geometry, { color: '#ff7a59', weight: 4.5, opacity: .95 }).addTo(routeLayer);
   } else if (t.stops.length >= 2) {
-    L.polyline(t.stops.map(s => [s.lat, s.lon]), { color: '#ececec', weight: 2, dashArray: '6 6', opacity: .7 }).addTo(routeLayer);
+    L.polyline(t.stops.map(s => [s.lat, s.lon]), { color: '#f0c96b', weight: 2, dashArray: '6 6', opacity: .8 }).addTo(routeLayer);
   }
   renderRouteInfo();
 }
@@ -1050,7 +1050,7 @@ function buildPrint() {
   const byCat = {};
   t.expenses.forEach(e => (byCat[e.category] = (byCat[e.category] || 0) + e.amount));
   $('#printView').innerHTML = `
-    <div class="print-head"><img src="img/vc-solutions-logo.jpg" alt="VC Solutions"><div>
+    <div class="print-head"><img src="img/vc-solutions-mix-caldo.png" alt="VC Solutions"><div>
       <h1>${esc(t.name)}</h1>
       <div>${start ? `${fmtDate(start)} → ${fmtDate(addDays(start, tt.nights))} · ` : ''}${tt.days} giorni · ${tt.nights} notti · ${tt.distance ? fmtKm(tt.distance) + ' · ' + fmtDur(tt.duration) + ' di guida' : ''}</div>
       <div>${esc(state.settings.vehicle.name)} · ${state.settings.vehicle.length} × ${state.settings.vehicle.width} × ${state.settings.vehicle.height} m · ${state.settings.vehicle.weight} t</div>
@@ -1078,7 +1078,7 @@ function buildPrint() {
 // ---------- navigazione verso un punto ----------
 function navLinks(lat, lon) {
   const ll = `${(+lat).toFixed(6)},${(+lon).toFixed(6)}`;
-  return `<span class="navlinks">➤ Naviga: <a href="https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a>` +
+  return `<span class="navlinks">→ Naviga: <a href="https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving" target="_blank" rel="noopener">Google Maps</a>` +
     `<a href="https://waze.com/ul?ll=${ll}&navigate=yes" target="_blank" rel="noopener">Waze</a>` +
     `<a href="https://maps.apple.com/?daddr=${ll}&dirflg=d" target="_blank" rel="noopener">Apple</a>` +
     `<a href="https://osmand.net/map?pin=${ll}#15/${(+lat).toFixed(5)}/${(+lon).toFixed(5)}" target="_blank" rel="noopener">OsmAnd</a></span>`;
@@ -1137,9 +1137,9 @@ function renderPlan() {
     return `<div class="day ${night ? 'needs' : ''}">
       <div class="day-head"><span><b>Giorno ${d.day}</b> ${date} · ${esc(d.from)} → ${night ? '<span class="c-yellow">notte da scegliere</span>' : esc(d.to)}</span>
         <span class="day-km">${d.km} km · ${fmtDur(d.hours * 3600)}</span></div>
-      ${d.tollKm || d.tollKmAbroad ? `<div class="day-toll">🛣 ${d.tollKm ? `${d.tollKm} km a pedaggio · circa ${fmtEur(d.tollKm * tollRate())}` : ''}${d.tollKmAbroad ? `${d.tollKm ? ' · ' : ''}${d.tollKmAbroad} km a pedaggio all'estero` : ''}</div>` : (d.tollKm === 0 ? '<div class="day-toll muted">senza pedaggi</div>' : '')}
+      ${d.tollKm || d.tollKmAbroad ? `<div class="day-toll">◆ ${d.tollKm ? `${d.tollKm} km a pedaggio · circa ${fmtEur(d.tollKm * tollRate())}` : ''}${d.tollKmAbroad ? `${d.tollKm ? ' · ' : ''}${d.tollKmAbroad} km a pedaggio all'estero` : ''}</div>` : (d.tollKm === 0 ? '<div class="day-toll muted">senza pedaggi</div>' : '')}
       ${wx}
-      ${nav ? `<div class="navlinks"><a href="${nav}" target="_blank" rel="noopener">➤ Naviga la giornata con Google Maps</a></div>` : ''}
+      ${nav ? `<div class="navlinks"><a href="${nav}" target="_blank" rel="noopener">→ Naviga la giornata con Google Maps</a></div>` : ''}
       ${cands}
     </div>`;
   }).join('');
@@ -1181,7 +1181,7 @@ async function loadPlanWeather() {
     alerts += w.warnings.length ? 1 : 0;
     el.innerHTML = `<span class="wx-icon" title="${esc(w.text)}">${w.icon}</span> <span>${esc(w.text)}</span>` +
       ` · <span class="c-magenta">${w.tmax}°</span>/<span class="c-cyan">${w.tmin}°</span>` +
-      (w.rain > 0 || w.rainProb >= 30 ? ` · <span title="probabilità di precipitazioni">💧 ${w.rainProb ?? '—'}%</span>${w.rain > 0 ? ` ${String(w.rain).replace('.', ',')} mm` : ''}` : '') +
+      (w.rain > 0 || w.rainProb >= 30 ? ` · <span title="probabilità di precipitazioni">pioggia ${w.rainProb ?? '—'}%</span>${w.rain > 0 ? ` ${String(w.rain).replace('.', ',')} mm` : ''}` : '') +
       ` · vento ${w.wind} km/h${w.gusts >= 40 ? ` (raffiche ${w.gusts})` : ''}` +
       w.warnings.map(x => `<div class="wx-warn">⚠ ${esc(x)}</div>`).join('');
   });
@@ -1243,7 +1243,7 @@ function renderFuel(fit) {
   const est = state.settings?.fuelPrice;
   $('#fuelStatus').innerHTML = f.stats
     ? `<span class="ok">✔</span> ${f.total} distributori di ${label} · minimo <span class="c-magenta">${fmtL(f.stats.min)}</span> · mediana <span class="c-magenta">${fmtL(f.stats.median)}</span> · massimo ${fmtL(f.stats.max)} ${unit}` +
-      (f.total > f.stations.length ? `<br><span class="muted">mostro i ${f.stations.length} più convenienti e il migliore ogni 50 km (★)</span>` : '') +
+      (f.total > f.stations.length ? `<br><span class="muted">mostro i ${f.stations.length} più convenienti e il migliore ogni 50 km (◆)</span>` : '') +
       `<br><span class="muted">prezzi MIMIT${f.pricesDate ? ' del ' + esc(f.pricesDate.split('-').reverse().join('/')) : ''}</span>` +
       (f.fuel === (state.settings?.vehicle?.fuelType === 'diesel' ? 'gasolio' : state.settings?.vehicle?.fuelType) && est ? ` · nella stima uso ${fmtL(est)} ${unit} <button class="btn btn-small" id="btnFuelUse">Usa la mediana</button>` : '') +
       (f.warning ? `<br><span class="c-yellow">⚠ ${esc(f.warning)}</span>` : '')

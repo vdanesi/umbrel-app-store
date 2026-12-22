@@ -4,7 +4,7 @@ name: Camper Planner
 tagline: Itinerari in camper con aree sosta, diario e costi
 icon: https://raw.githubusercontent.com/vdanesi/umbrel-app-store/main/casa-camper-planner/app/public/img/icon-512.png
 category: files
-version: "2.7.0"
+version: "2.8.0"
 port: 3847
 description: >-
   Pianifica i viaggi in camper dal tuo Umbrel.
@@ -49,13 +49,12 @@ repo: https://github.com/vdanesi/umbrel-app-store
 support: https://github.com/vdanesi/umbrel-app-store/issues
 gallery: []
 releaseNotes: >-
-  Condividi un viaggio con chi viaggia con te: dalla scheda Esporta crei un link in sola
-  lettura con tappe, date, percorso e collegamenti per navigare, senza account e senza
-  spese, diario o check-list. Puoi nascondere le note, cambiare il link o revocarlo.
-  Stima dei pedaggi: l'app riconosce i tratti a pagamento del percorso e stima il costo
-  sulle autostrade italiane secondo la classe del camper (scheda Mezzo), per giornata,
-  nel diario dei costi e nella stampa. I viaggi già salvati ricalcolano il percorso da soli
-  la prima volta che li apri.
+  Nuova grafica nello stile Matrix, variante mix caldo: fondo nero caldo con la pioggia
+  di caratteri, accento a sfumatura oro e arancio, stati in verde, azzurro, oro e rosso,
+  carte con angoli arrotondati e menu a pillola. Nuovi caratteri Space Grotesk e
+  JetBrains Mono, ospitati sull'Umbrel. Logo VC nel tema caldo, nuova icona dell'app,
+  percorso sulla mappa in arancio. Rifatte anche la pagina di accesso e quella dei
+  viaggi condivisi. Nessuna modifica ai dati.
 dependencies: []
 path: ""
 defaultUsername: ""

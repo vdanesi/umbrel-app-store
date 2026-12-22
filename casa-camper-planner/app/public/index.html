@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Camper Planner</title>
+<meta name="theme-color" content="#0b0707">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 <link rel="stylesheet" href="style.css">
@@ -11,29 +12,39 @@
 <body>
 
 <header class="tabbar">
-  <button class="tab tab-home" id="tabHome" title="Tutti i viaggi">
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.5 1 7.5h2V14h4v-4h2v4h4V7.5h2z" fill="#ececec"/><path d="M8 1.5 1 7.5h2.2L8 3.4l4.8 4.1H15z" fill="var(--icon-home)"/><rect x="7" y="10" width="2" height="4" fill="var(--icon-home)"/></svg>
-    <span>Viaggi</span>
-  </button>
-  <div class="tab tab-active" id="tabTrip" hidden>
-    <span class="tab-num">2.</span> <span id="tabTripName">Viaggio</span>
-    <button class="tab-close" id="tabTripClose" title="Chiudi">×</button>
+  <div class="brand">
+    <div class="logo-frame"><img src="img/vc-solutions-mix-caldo.png" alt="Monogramma VC Solutions" width="46" height="44"></div>
+    <div class="brand-text"><span class="brand-name">Camper Planner</span><span class="brand-sub">VC Solutions · Vincenzo Danesi</span></div>
   </div>
+  <nav class="tabs-pill" aria-label="Viaggi">
+    <button class="tab tab-home" id="tabHome" title="Tutti i viaggi">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M8 1.6 1.2 7.4h2V14h3.6v-3.8h2.4V14h3.6V7.4h2z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      <span>Viaggi</span>
+    </button>
+    <div class="tab tab-active" id="tabTrip" hidden>
+      <span class="tab-num">2</span> <span id="tabTripName">Viaggio</span>
+      <button class="tab-close" id="tabTripClose" title="Chiudi">×</button>
+    </div>
+  </nav>
   <div class="tabbar-spacer"></div>
   <span class="save-status" id="saveStatus"></span>
-  <button class="tab tab-user" id="tabUser" title="Account">◉ <span id="userName">—</span></button>
+  <button class="tab tab-user" id="tabUser" title="Account">● <span id="userName">—</span></button>
 </header>
 
 <!-- ======= ELENCO VIAGGI ======= -->
 <main id="homeView" class="view home">
   <div class="home-inner">
     <div class="welcome">
-      <div class="logo-plaque"><img src="img/vc-solutions-logo.jpg" alt="VC Solutions" width="96" height="96"></div>
+      <div class="logo-plaque"><img src="img/vc-solutions-mix-caldo.png" alt="Monogramma VC Solutions" width="132" height="116"></div>
       <div>
-        <p class="banner"><span class="c-green">• Camper Planner •</span> <span class="c-yellow">(itinerari in camper)</span></p>
-        <p>► Pianifica le tappe sulla mappa, trova <span class="c-magenta">aree sosta</span> e <span class="c-magenta">campeggi</span>,</p>
-        <p>► tieni il <span class="c-magenta">diario</span> e le <span class="c-magenta">spese</span>, esporta in <span class="c-magenta">GPX</span>.</p>
-        <p class="muted">► <span class="c-cyan">info</span> i dati restano sul tuo Umbrel e ogni account vede solo i propri viaggi.</p>
+        <p class="banner"><span class="c-green">Camper Planner</span> <span class="c-yellow">Itinerari in camper, sul tuo Umbrel</span></p>
+        <p class="welcome-sub">Pianifica le tappe sulla mappa, trova aree sosta e campeggi, tieni diario e spese.</p>
+        <div class="feature-chips">
+          <span class="chip chip-ok">● Aree sosta e campeggi</span>
+          <span class="chip chip-info">○ Giornate e meteo</span>
+          <span class="chip chip-gold">◆ Carburante e pedaggi</span>
+          <span class="chip chip-warm">→ Export GPX e stampa</span>
+        </div>
       </div>
     </div>
 
@@ -42,9 +53,7 @@
       <label class="btn">Importa backup (.json)<input type="file" id="importFile" accept=".json,application/json" hidden></label>
     </div>
 
-    <div class="prompt-line" aria-hidden="true">
-      <span class="seg seg-date">⌂ camper</span><span class="seg seg-time">viaggi</span><span class="seg seg-path">~/itinerari</span><span class="cursor"></span>
-    </div>
+    <h2 class="section-title">I tuoi viaggi <small>i dati restano sul tuo Umbrel</small></h2>
     <div id="tripList" class="trip-list"></div>
   </div>
 </main>
@@ -282,9 +291,7 @@
 <!-- ======= ACCOUNT ======= -->
 <main id="accountView" class="view home" hidden>
   <div class="home-inner account">
-    <div class="prompt-line" aria-hidden="true">
-      <span class="seg seg-date">⌂ camper</span><span class="seg seg-time">account</span><span class="seg seg-path" id="plUser">~</span><span class="cursor"></span>
-    </div>
+    <h1 class="page-title"><span class="grad-text">Il tuo account</span> <span class="seg seg-path" id="plUser" hidden>~</span></h1>
 
     <section class="box">
       <h3 class="c-green">Account <span class="muted" id="accNome"></span></h3>
